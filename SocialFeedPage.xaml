@@ -2,20 +2,316 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SampleAppV2.SocialFeedPage"
-             Title="Social Feed Page">
-    
-    
-    
+             BackgroundColor="#FAFAFA"
+             Shell.NavBarIsVisible="False">
 
-    <ListView ItemsSource="{Binding SocialFeeds}">
+    <Grid RowDefinitions="Auto,*">
 
-        <ListView.ItemTemplate>
-            <DataTemplate>
-                <TextCell Text="{Binding Author}" Detail="{Binding Caption}"/>
-            </DataTemplate>
-        </ListView.ItemTemplate>
+        <!-- ══════════════════════════════════════
+             TOP NAV BAR
+        ═══════════════════════════════════════════ -->
+        <Grid Grid.Row="0"
+              BackgroundColor="White"
+              Padding="16,10,16,10"
+              ColumnDefinitions="*,Auto,Auto">
 
-    </ListView>
+            <Label Grid.Column="0"
+                   Text="InstaJodes"
+                   FontFamily="Georgia"
+                   FontSize="24"
+                   FontAttributes="Italic,Bold"
+                   TextColor="#262626"
+                   VerticalOptions="Center"/>
 
+            <Label Grid.Column="1"
+                   Text="🔔"
+                   FontSize="22"
+                   Margin="0,0,16,0"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnNotificationTapped"/>
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Border Grid.Column="2"
+                    BackgroundColor="#0095F6"
+                    StrokeShape="RoundRectangle 20"
+                    Stroke="Transparent"
+                    Padding="14,6">
+                <Label Text="+ Post"
+                       TextColor="White"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCreatePostTapped"/>
+                </Border.GestureRecognizers>
+            </Border>
+
+        </Grid>
+
+        <!-- ══════════════════════════════════════
+             MAIN SCROLL AREA
+        ═══════════════════════════════════════════ -->
+        <ScrollView Grid.Row="1">
+            <StackLayout Spacing="0">
+
+                <!-- ────────────────────────────────────────
+                     STORIES CAROUSEL
+                ─────────────────────────────────────────── -->
+                <Frame BackgroundColor="White"
+                       BorderColor="#EFEFEF"
+                       CornerRadius="0"
+                       Padding="0,12,0,14"
+                       HasShadow="False"
+                       Margin="0,0,0,2">
+
+                    <ScrollView Orientation="Horizontal"
+                                HorizontalScrollBarVisibility="Never">
+                        <CollectionView ItemsSource="{Binding Stories}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal"
+                                                   ItemSpacing="2"/>
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackLayout Padding="8,0"
+                                                 Spacing="5"
+                                                 WidthRequest="72">
+
+                                        <!-- Gradient story ring -->
+                                        <Border StrokeThickness="2.5"
+                                                StrokeShape="Ellipse"
+                                                WidthRequest="64"
+                                                HeightRequest="64"
+                                                HorizontalOptions="Center">
+                                            <Border.Stroke>
+                                                <LinearGradientBrush StartPoint="0,1"
+                                                                     EndPoint="1,0">
+                                                    <GradientStop Color="#F58529" Offset="0"/>
+                                                    <GradientStop Color="#DD2A7B" Offset="0.5"/>
+                                                    <GradientStop Color="#8134AF" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Stroke>
+
+                                            <!-- White gap ring -->
+                                            <Border StrokeThickness="2"
+                                                    Stroke="White"
+                                                    StrokeShape="Ellipse"
+                                                    WidthRequest="58"
+                                                    HeightRequest="58"
+                                                    HorizontalOptions="Center">
+
+                                                <!-- Profile photo -->
+                                                <Image Source="{Binding AvatarImage}"
+                                                       Aspect="AspectFill"
+                                                       WidthRequest="58"
+                                                       HeightRequest="58"/>
+                                            </Border>
+                                        </Border>
+
+                                        <!-- Username -->
+                                        <Label Text="{Binding Username}"
+                                               FontSize="11"
+                                               TextColor="#262626"
+                                               HorizontalOptions="Center"
+                                               HorizontalTextAlignment="Center"
+                                               MaxLines="1"
+                                               LineBreakMode="TailTruncation"/>
+
+                                        <StackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStoryTapped"
+                                                                  CommandParameter="{Binding .}"/>
+                                        </StackLayout.GestureRecognizers>
+                                    </StackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </ScrollView>
+                </Frame>
+
+                <!-- ────────────────────────────────────────
+                     POSTS FEED
+                ─────────────────────────────────────────── -->
+                <CollectionView ItemsSource="{Binding Posts}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+
+                            <!-- SINGLE POST CARD -->
+                            <StackLayout Spacing="0"
+                                         BackgroundColor="White"
+                                         Margin="0,0,0,8">
+
+                                <!-- POST HEADER -->
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      Padding="12,10"
+                                      ColumnSpacing="10">
+
+                                    <!-- Circular avatar -->
+                                    <Border Grid.Column="0"
+                                            StrokeShape="Ellipse"
+                                            StrokeThickness="0"
+                                            WidthRequest="40"
+                                            HeightRequest="40"
+                                            VerticalOptions="Center">
+                                        <Label Text="{Binding AvatarEmoji}"
+                                               FontSize="22"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               BackgroundColor="{Binding AvatarColor}"/>
+                                    </Border>
+
+                                    <!-- Author + timestamp -->
+                                    <StackLayout Grid.Column="1"
+                                                 Spacing="1"
+                                                 VerticalOptions="Center">
+                                        <Label Text="{Binding Author}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="#262626"/>
+                                        <Label Text="{Binding PublishedDateTime}"
+                                               FontSize="12"
+                                               TextColor="#8E8E8E"/>
+                                    </StackLayout>
+
+                                    <!-- Three-dot menu -->
+                                    <Label Grid.Column="2"
+                                           Text="•••"
+                                           FontSize="14"
+                                           TextColor="#262626"
+                                           VerticalOptions="Center"
+                                           Rotation="90"/>
+                                </Grid>
+
+                                <!-- POST IMAGE — tap opens detail modal -->
+                                <Border HeightRequest="300"
+                                        BackgroundColor="{Binding PostColor}"
+                                        StrokeThickness="0">
+                                    <Grid>
+
+                                        <!-- Emoji cover image -->
+                                        <Label Text="{Binding PostEmoji}"
+                                               FontSize="90"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+
+                                        <!-- Privacy badge — dark bg so always readable -->
+                                        <Border BackgroundColor="#000000CC"
+                                                StrokeShape="RoundRectangle 8"
+                                                StrokeThickness="0"
+                                                Padding="8,4"
+                                                Margin="10"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start">
+                                            <Label Text="{Binding PrivacyLabel}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#F0F0F0"/>
+                                        </Border>
+
+                                    </Grid>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPostImageTapped"
+                                                              CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
+                                </Border>
+
+                                <!-- ACTION BUTTONS ROW -->
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+                                      Padding="12,10"
+                                      ColumnSpacing="16">
+
+                                    <!-- Like + count -->
+                                    <StackLayout Grid.Column="0"
+                                                 Orientation="Horizontal"
+                                                 Spacing="4">
+                                        <Label Text="{Binding LikeIcon}"
+                                               FontSize="24"
+                                               VerticalOptions="Center">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnLikeTapped"
+                                                                      CommandParameter="{Binding .}"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <Label Text="{Binding LikeCount}"
+                                               FontSize="14"
+                                               TextColor="#262626"
+                                               VerticalOptions="Center"/>
+                                    </StackLayout>
+
+                                    <!-- Comment + count -->
+                                    <StackLayout Grid.Column="1"
+                                                 Orientation="Horizontal"
+                                                 Spacing="4">
+                                        <Label Text="💬"
+                                               FontSize="22"
+                                               VerticalOptions="Center">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnPostImageTapped"
+                                                                      CommandParameter="{Binding .}"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <Label Text="{Binding CommentCount}"
+                                               FontSize="14"
+                                               TextColor="#262626"
+                                               VerticalOptions="Center"/>
+                                    </StackLayout>
+
+                                    <!-- Bookmark -->
+                                    <Label Grid.Column="3"
+                                           Text="🔖"
+                                           FontSize="22"
+                                           HorizontalOptions="End"
+                                           VerticalOptions="Center"/>
+                                </Grid>
+
+                                <!-- CAPTION -->
+                                <StackLayout Padding="12,0,12,14"
+                                             Spacing="4">
+
+                                    <!-- Bold author + caption inline -->
+                                    <Label FontSize="14"
+                                           TextColor="#262626">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Author}"
+                                                      FontAttributes="Bold"/>
+                                                <Span Text=" "/>
+                                                <Span Text="{Binding Caption}"/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <!-- View comments link -->
+                                    <Label Text="{Binding ViewCommentsText}"
+                                           FontSize="13"
+                                           TextColor="#8E8E8E">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnPostImageTapped"
+                                                                  CommandParameter="{Binding .}"/>
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </StackLayout>
+
+                                <!-- Hairline separator -->
+                                <BoxView HeightRequest="1"
+                                         Color="#EFEFEF"/>
+
+                            </StackLayout>
+
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Bottom spacer -->
+                <BoxView HeightRequest="60"
+                         Color="Transparent"/>
+
+            </StackLayout>
+        </ScrollView>
+
+    </Grid>
 
 </ContentPage>
